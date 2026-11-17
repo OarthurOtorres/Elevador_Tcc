@@ -65,33 +65,47 @@ A confecção da placa seguiu o processo de fotolitografia artesanal:
 
 ## 🖥️ Interface Supervisória Web (SCADA)
 
-<img width="1917" height="970" alt="image" src="https://github.com/user-attachments/assets/41d97e53-2714-4bc3-9560-83c9004865fa" />
+### Tela Inicial:
 
-A interface do supervisório atua como um sistema de monitoramento em tempo real do estado do elevador. Desenvolvida para rodar diretamente em navegadores web, ela se comunica com o sistema para oferecer visualização e controle remoto:
+<img width="1917" height="971" alt="image" src="https://github.com/user-attachments/assets/2eca9a5a-1c11-4133-b927-cc1ff2c89049" />
 
-- **Monitoramento de Posição:** Exibe em tempo real o andar atual da cabine e o sentido de deslocamento (subindo, descendo ou parado).
-- **Gestão de Chamadas:** Permite realizar chamadas de andares diretamente pela tela, simulando a botoeira física do elevador.
-- **Diagnóstico e Segurança:** Apresenta indicadores visuais sobre o estado das portas (abertas/fechadas), ativação do sistema de emergência e sensores acionados.
+### Tela de acesso restrito aos administradores/equipe de manutenção:
 
+<img width="1917" height="970" alt="image" src="https://github.com/user-attachments/assets/acbad489-1132-4bdc-bbc7-9368a3feff60" />
+ 
+
+
+A interface do supervisório atua como um sistema de monitoramento em tempo real (SCADA) do estado do elevador. Desenvolvida para rodar diretamente em navegadores web via **Web Serial API**, ela se comunica com o hardware via Bluetooth para oferecer visualização, telemetria e controle remoto:
+
+* **Monitoramento de Posição:** Exibe em tempo real o andar atual da cabine (com animação gráfica) e o sentido de deslocamento (subindo, descendo ou parado).
+* **Gestão de Chamadas e Botoeira Virtual:** Permite realizar chamadas diretamente pela tela, simulando a botoeira física do elevador, com suporte a atalhos de teclado para operação rápida.
+* **Diagnóstico e Segurança:** Apresenta indicadores visuais sobre o estado das portas, acionamento do sensor IR (antiesmagamento), leitura dos sensores de fim de curso e intertravamentos de emergência.
+* **Síntese de Voz e Alertas Sonoros:** Utiliza a *Web Speech API* nativa para anunciar vocalmente a chegada aos andares e alertas críticos, além de reproduzir sinais sonoros automáticos ("Ding-Dong" e Sirene).
+* **Telemetria Preditiva e Demanda:** Calcula o tempo exato de cada percurso em segundos para alertar sobre possível desgaste mecânico (excesso de atrito no fuso) e exibe gráficos de uso relativo de cada andar.
+* **Modo Admin e Override Manual:** Área restrita por senha que permite forçar comandos de motor, alterar configurações internas (como tempo de porta na EEPROM) e alternar entre os modos Automático e Manual.
+* **Modo Demonstração (Auto-Loop):** Rotina autônoma de apresentação que movimenta o elevador continuamente entre os andares em uma sequência programada.
+* **Exportação de Dados (Datalogger):** Geração e download de relatórios do sistema em formato `.CSV` e logs em `.TXT`, registrando histórico de eventos, horários, andares e métricas de viagem.
 ---
 
 ## 📁 Estrutura do Projeto
 
 ```text
 Elevador_Tcc/
-├── include/              # Arquivos de cabeçalho (.h)
-├── src/                  # Código-fonte principal (.cpp)
-│   ├── main.cpp          # Loop principal do firmware
-│   ├── Logica.cpp        # Lógica de controle dos andares
-│   ├── Motor.cpp         # Controle de tração e acionamento da Ponte H
-│   ├── Portas.cpp        # Controle de abertura e fechamento das portas (Servo)
-│   ├── Display.cpp       # Interface visual no LCD I2C
-│   ├── Bluetooth.cpp     # Recepção de comandos via Bluetooth
-│   ├── Emergencia.cpp    # Sistema de parada de emergência e interrupções
-│   └── DingDong.cpp      # Sinalização sonora de chegada ao andar
-├── Supervisorio_html/    # Interface do Supervisório SCADA
-│   └── index.html        # Painel web de monitoramento
-└── platformio.ini        # Configurações de build e dependências
+├── include/             # Arquivos de cabeçalho (.h)
+├── src/                 # Código-fonte principal (.cpp)
+│   ├── main.cpp         # Loop principal do firmware
+│   ├── Logica.cpp       # Lógica de controle dos andares
+│   ├── Motor.cpp        # Controle de tração e acionamento da Ponte H
+│   ├── Portas.cpp       # Controle de abertura e fechamento das portas (Servo)
+│   ├── Display.cpp      # Interface visual no LCD I2C
+│   ├── Bluetooth.cpp    # Recepção de comandos via Bluetooth
+│   ├── Emergencia.cpp   # Sistema de parada de emergência e interrupções
+│   └── DingDong.cpp     # Sinalização sonora de chegada ao andar
+├── Supervisorio_html/   # Interface do Supervisório SCADA
+│   ├── index.html       # Estrutura do painel web de monitoramento e controle
+│   ├── styles.css       # Estilização visual, animações da cabine e design
+│   └── script.js        # Comunicação serial, telemetria, síntese de voz e exportação
+└── platformio.ini       # Configurações de build e dependências
 ```
 
 >📖 Guia de Instalação:
