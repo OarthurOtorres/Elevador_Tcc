@@ -1,4 +1,6 @@
-let portaSerial = null, escritor = null, leitor = null;
+const socket = io();
+let servidorConectado = false;
+
 let somHabilitado = true;
 let audioCtx = null;
 
@@ -198,8 +200,8 @@ function tocarSomReset() {
 function dispararProximoAndarDemo() {
     if (!modoDemoAtivo || modoManualAtivo || emergenciaAtualWeb) return;
 
-    if (!escritor) {
-        adicionarAoLog("⚠️ [DEMO]: Conecte o Bluetooth primeiro para iniciar o ciclo.");
+    if (!servidorConectado) {
+        adicionarAoLog("⚠️ [DEMO]: Servidor desconectado. Aguardando conexão.");
         alternarModoDemo(true);
         return;
     }
@@ -504,69 +506,62 @@ function alternarSom() {
     if (somHabilitado) tocarSomClique();
 }
 
-btnConectar.addEventListener('click', async () => {
-    initAudio();
-    if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
-    try {
-        statusTxt.innerText = "Conectando...";
-        portaSerial = await navigator.serial.requestPort();
-        await portaSerial.open({ baudRate: 9600 });
-        escritor = portaSerial.writable.getWriter();
-        statusTxt.innerText = "Status: Conectado!";
-        statusTxt.style.color = "#00adb5";
+/* CONEXÃO AUTOMÁTICA VIA REDE (SOCKET.IO) + LIBERAÇÃO DE ÁUDIO NO CLIQUE */
+socket.on('connect', () => {
+    servidorConectado = true;
+    statusTxt.innerText = "Status: Conectado na Rede!";
+    statusTxt.style.color = "#00adb5";
+    btnConectar.innerText = "SINCRONIZAR / ATIVAR VOZ";
+    if (logTerminal.innerText.trim() === "Aguardando conexão com o elevador...") {
         logTerminal.innerHTML = "";
-        adicionarAoLog("[SISTEMA]: Conexão Serial/Bluetooth Estabelecida.");
-        iniciarUptime();
-        tocarSomClique();
-        
-        setTimeout(() => enviarComando('Q'), 300);
-        lerDadosDaSerial();
-    } catch (erro) {
-        statusTxt.innerText = "Status: Erro Conexão";
-        statusTxt.style.color = "#ff4d4d";
+    }
+    adicionarAoLog("[SISTEMA]: Conectado ao Servidor SCADA via Rede Local.");
+    iniciarUptime();
+    setTimeout(() => enviarComando('Q'), 300);
+});
+
+socket.on('disconnect', () => {
+    servidorConectado = false;
+    statusTxt.innerText = "Status: Desconectado do Servidor";
+    statusTxt.style.color = "#ff4d4d";
+});
+
+socket.on('status_serial', (dados) => {
+    if (dados.conectado) {
+        statusTxt.innerText = dados.msg;
+        statusTxt.style.color = "#00adb5";
+    } else {
+        statusTxt.innerText = dados.msg;
+        statusTxt.style.color = "#f0ad4e";
     }
 });
 
-async function enviarComando(caractere) {
+btnConectar.addEventListener('click', () => {
+    initAudio();
+    if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
     tocarSomClique();
-    if (!escritor) return;
-    try {
-        const encoder = new TextEncoder();
-        await escritor.write(encoder.encode(caractere));
-    } catch (e) {
-        console.error("Erro ao enviar comando serial:", e);
-    }
+    enviarComando('Q');
+    adicionarAoLog("[SISTEMA]: Áudio/Voz ativados e estado sincronizado com o elevador.");
+});
+
+function enviarComando(caractere) {
+    tocarSomClique();
+    if (!servidorConectado) return;
+    socket.emit('comando', caractere);
 }
 
-async function lerDadosDaSerial() {
-    const textDecoder = new TextDecoderStream();
-    portaSerial.readable.pipeTo(textDecoder.writable);
-    leitor = textDecoder.readable.getReader();
-    let bufferAcumulado = "";
+/* RECEBIMENTO EM TEMPO REAL DO ARDUINO VIA SERVIDOR NODE.JS */
+socket.on('dado_serial', (linhaLimpa) => {
+    if (!linhaLimpa) return;
 
-    while (true) {
-        const { value, done } = await leitor.read();
-        if (done) break;
-        if (value) {
-            bufferAcumulado += value;
-            const linhas = bufferAcumulado.split('\n');
-            bufferAcumulado = linhas.pop();
-
-            linhas.forEach(linha => {
-                let linhaLimpa = linha.trim();
-                if (!linhaLimpa) return;
-
-                if (linhaLimpa.startsWith('*')) {
-                    processarTagEspecial(linhaLimpa);
-                } else {
-                    if (!/^E:[01]$/i.test(linhaLimpa) && !/^E[01]$/i.test(linhaLimpa)) {
-                        adicionarAoLog(linhaLimpa);
-                    }
-                }
-            });
+    if (linhaLimpa.startsWith('*')) {
+        processarTagEspecial(linhaLimpa);
+    } else {
+        if (!/^E:[01]$/i.test(linhaLimpa) && !/^E[01]$/i.test(linhaLimpa)) {
+            adicionarAoLog(linhaLimpa);
         }
     }
-}
+});
 
 function processarTagEspecial(tag) {
     if (tag.startsWith('*V')) {

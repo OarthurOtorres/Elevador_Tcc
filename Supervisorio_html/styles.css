@@ -426,3 +426,37 @@ h1 {
 .badge-status { padding: 3px 8px; border-radius: 4px; font-size: 10px; text-transform: uppercase; font-weight: bold; }
 .badge-auto { background-color: #00adb5; color: #111; }
 .badge-manual { background-color: #f0ad4e; color: #111; }
+
+/* RESPONSIVO PARA CELULAR E TABLET (MANTÉM O PC 100% ORIGINAL) */
+@media (max-width: 900px) {
+    body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+    .topo-bar, .topo-info, .topo-acoes {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    h1 {
+        white-space: normal;
+        text-align: center;
+        font-size: 15px;
+    }
+    .container-principal {
+        flex-direction: column;
+    }
+    .coluna-painel, .coluna-animacao {
+        width: 100%;
+    }
+    .poco-elevador {
+        min-height: 220px;
+    }
+    .grid-telemetria, .grid-admin-layout {
+        grid-template-columns: 1fr;
+    }
+    .caixa-texto {
+        min-height: 180px;
+    }
+}
