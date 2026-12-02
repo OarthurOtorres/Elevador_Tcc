@@ -154,4 +154,7 @@ Prof. Nivaldo Bertozzo Junior
 ### 💬 Comunidade: 
 Tem alguma dúvida, problema na compilação ou ideia de melhoria? Participe na nossa aba de [Discussões do Repositório](https://github.com/OarthurOtorres/Elevador_Tcc/discussions).
 
+### Site com informações sobre a confecção do trabalho:
+https://tccelevadordecarga.my.canva.site/elevadordecargas
+
 
