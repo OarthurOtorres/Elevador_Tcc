@@ -1,6 +1,6 @@
 #  Guia Passo a Passo: Baixar e Executar o Projeto no VS Code
 
-Este documento fornece o tutorial completo para baixar o código-fonte do **Elevador Inteligente**, configurá-lo no **Visual Studio Code** via **PlatformIO IDE** e compilar o firmware no **Arduino Uno**.
+Este documento fornece o tutorial completo para baixar o código-fonte do **Elevador Inteligente**, configurá-lo no **Visual Studio Code** via **PlatformIO IDE**, compilar o firmware no **Arduino Uno** e iniciar o **Servidor Supervisório (Node.js + WebSockets)**.
 
 ---
 
@@ -9,13 +9,14 @@ Este documento fornece o tutorial completo para baixar o código-fonte do **Elev
 Antes de começar, certifique-se de ter os seguintes softwares instalados no seu computador:
 
 1. **Visual Studio Code (VS Code):** [Download do VS Code](https://code.visualstudio.com/)
-2. **Extensões do VS Code:**
+2. **Node.js (versão LTS):** [Download do Node.js](https://nodejs.org/)
+   - *Nota: O Node.js é o motor necessário para rodar o servidor local do supervisório, permitindo conectar ao Bluetooth do Arduino e distribuir a tela para o PC e celular ao mesmo tempo.*
+3. **Extensão PlatformIO IDE no VS Code:**
    - Abra o VS Code.
    - Pressione `Ctrl + Shift + X` (ou clique no ícone de quadrados na barra lateral esquerda).
-   - Pesquise por **Live Server** e clique em **Install**.
    - Pesquise por **PlatformIO IDE** e clique em **Install**.
    - *Nota: Após a instalação do PlatformIO IDE, é necessário reiniciar o VS Code para que a extensão seja ativada corretamente.*
-3. **Cabo USB Tipo A/B:** Para conectar o Arduino Uno ao computador.
+4. **Cabo USB Tipo A/B:** Para conectar o Arduino Uno ao computador.
 
 ---
 
@@ -58,39 +59,74 @@ Caso ao compilar apareça algum erro `[FAILED]` ou ocorram avisos de cabeçalho 
 
 ---
 
-## 💻 5. Executando o Supervisório Web (SCADA)
+## 💻 5. Executando o Supervisório Web (Node.js + WebSockets)
 
-### Passo 1: Emparelhar o Módulo HC-05 no Windows
+Diferente de uma página comum, o supervisório funciona com um **pequeno servidor local em Node.js**. Ele atua como uma **ponte inteligente**: conecta-se ao Bluetooth do Arduino de um lado e envia os dados em tempo real (via WebSockets) para qualquer navegador aberto na sua rede Wi-Fi local — **sem precisar de internet**.
+
+### Passo 1: Emparelhar o Módulo HC-05 e descobrir a Porta COM
 1. Ligue o circuito do Arduino para alimentar o módulo Bluetooth HC-05 (o LED vermelho do HC-05 começará a piscar rapidamente).
 2. No Windows, acesse **Configurações > Bluetooth e dispositivos > Adicionar dispositivo**.
 3. Selecione a opção **Bluetooth** e escolha o dispositivo **HC-05** na lista.
 4. Quando solicitado o PIN de emparelhamento, digite `1234` ou `0000` e confirme.
+5. Abra o **Gerenciador de Dispositivos** do Windows, expanda **Portas (COM e LPT)** e anote o número da porta de saída do Bluetooth (ex: `COM7`).
+6. No VS Code, abra o arquivo `Supervisorio_html/server.js` e verifique se o número da porta está igual ao do seu Windows:
+   ```javascript
+   const PORTA_BLUETOOTH = 'COM7'; // Altere se o seu Windows atribuiu outra porta COM
 
-### Passo 2: Executar a Interface Web (HTML)
-1. Com o VS Code aberto, expanda a pasta `Supervisorio_html/`.
-2. Clique com o botão direito sobre o arquivo **`index.html`** e selecione **Open with Live Server (Abrir com Live Server)**.
-3. O sistema supervisório será aberto automaticamente no seu navegador padrão.
 
-### Passo 3: Estabelecer a Conexão Serial no Navegador
-1. Na página do supervisório HTML, clique no botão **Conectar** (ou Conectar Bluetooth / Porta Serial).
-2. O navegador exibirá uma janela pop-up listando as portas de comunicação disponíveis.
-3. Selecione a porta COM correspondente ao módulo HC-05 e clique em **Conectar**.
-4. O LED do módulo HC-05 mudará seu padrão de piscada (passando a piscar em intervalos mais longos), confirmando que a conexão entre o supervisório e o Arduino foi estabelecida.
+### Passo 2: Instalar as bibliotecas do Servidor (apenas na primeira vez)
+No VS Code, abra o terminal integrado pressionando Ctrl + ' (ou menu Terminal > New Terminal).
 
----
+Digite o comando abaixo para entrar na pasta do supervisório e aperte Enter:
 
-## 🎉 Tudo Pronto!
+Bash
+cd Supervisorio_html
+Digite o comando para baixar automaticamente as bibliotecas do servidor (express, socket.io e serialport):
 
-Com o firmware gravado no Arduino, a placa energizada e o supervisório Web conectado via Bluetooth, **o sistema do elevador inteligente está 100% pronto para testes e operação!**
+Bash
+npm install
+(Aguarde alguns segundos até a instalação concluir e o cursor voltar a piscar).
 
-Agora você já pode realizar chamadas de andares, monitorar o deslocamento da cabine em tempo real e testar os mecanismos de segurança (como a barreira IR de porta e os botões de emergência).
+
+### Passo 3: Ligar o Servidor Supervisório
+Ainda dentro da pasta Supervisorio_html no terminal, digite:
+
+Bash
+node server.js
+O terminal confirmará que o servidor está no ar e conectado ao elevador:
+
+O LED do módulo HC-05 mudará seu padrão de piscada (passando a piscar em intervalos mais longos), confirmando que a comunicação Bluetooth com o servidor foi estabelecida.
+
+Importante: Mantenha essa janela do terminal aberta enquanto estiver usando o elevador.
+
+
+### Passo 4: Acessar o Painel no Computador e no Celular
+Com o servidor rodando, você pode abrir o supervisório em quantos aparelhos quiser ao mesmo tempo:
+
+No mesmo Computador: Abra qualquer navegador (Chrome, Edge, etc.) e digite na barra de endereços:http://localhost:3000
+
+No Celular ou Tablet (pela rede Wi-Fi local):
+
+Conecte o computador e o celular na mesma rede Wi-Fi (pode ser um roteador sem internet ou o roteador portátil/hotspot do celular).
+
+Abra um novo terminal no Windows e digite ipconfig para descobrir o Endereço IPv4 do computador (ex: 192.168.1.15).
+
+No navegador do celular, digite http://IP_DO_COMPUTADOR:3000 (ex: http://192.168.1.15:3000).
+
+Tudo o que você apertar no celular aparecerá instantaneamente na tela do computador e vice-versa.
+
+Com o firmware gravado no Arduino, a placa energizada e o servidor Node.js rodando, o sistema do elevador inteligente está 100% pronto para testes e operação!
+
+Agora você já pode realizar chamadas de andares pelo PC ou celular, monitorar o deslocamento da cabine em tempo real e testar os mecanismos de segurança (como a barreira IR de porta e os botões de emergência).
 
 ---
 
 ## 🔗 Acesse também:
 
-### 💬 **Comunidade:** 
+### 💬 Comunidade:
 Tem alguma dúvida, problema na compilação ou ideia de melhoria? Participe na nossa aba de [Discussões do Repositório](https://github.com/OarthurOtorres/Elevador_Tcc/discussions).
 
-### **Navegação do Repositório:**  
-[⬅️ Voltar ao README Principal](../README.md) | [📄 Ver Datasheets e Circuito Elétrico](./datasheets/Documentação.md)
+
+### Navegação do Repositório:
+
+[⬅️ Voltar ao README Principal](../../README.md) | [📄 Ver Datasheets e Circuito Elétrico](./docs/datasheets/Documentação.md).
