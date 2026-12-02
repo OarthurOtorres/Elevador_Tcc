@@ -24,7 +24,7 @@ Projeto de automação e controle de um elevador de carga/passageiro utilizando 
   
 * **Expansão de I/O:** Módulo PCF8574
   
-* **Supervisório:** Interface Web em HTML/CSS/JS
+* **Supervisório:** Node.js, WebSockets (Socket.io) e Interface Web em HTML/CSS/JS
 
 
 ---
@@ -75,37 +75,41 @@ A confecção da placa seguiu o processo de fotolitografia artesanal:
  
 
 
-A interface do supervisório atua como um sistema de monitoramento em tempo real (SCADA) do estado do elevador. Desenvolvida para rodar diretamente em navegadores web via **Web Serial API**, ela se comunica com o hardware via Bluetooth para oferecer visualização, telemetria e controle remoto:
+A interface do supervisório atua como um sistema de monitoramento em tempo real (SCADA) do estado do elevador. Operando em uma **arquitetura Cliente-Servidor** com **Node.js** e **WebSockets (Socket.io)**, o servidor local atua como *gateway* Bluetooth (`HC-05`) e distribui a telemetria pela rede Wi-Fi local (100% offline), permitindo supervisão e controle remoto simultâneos pelo computador e por dispositivos móveis:
 
-* **Monitoramento de Posição:** Exibe em tempo real o andar atual da cabine (com animação gráfica) e o sentido de deslocamento (subindo, descendo ou parado).
-* **Gestão de Chamadas e Botoeira Virtual:** Permite realizar chamadas diretamente pela tela, simulando a botoeira física do elevador, com suporte a atalhos de teclado para operação rápida.
-* **Diagnóstico e Segurança:** Apresenta indicadores visuais sobre o estado das portas, acionamento do sensor IR (antiesmagamento), leitura dos sensores de fim de curso e intertravamentos de emergência.
-* **Síntese de Voz e Alertas Sonoros:** Utiliza a *Web Speech API* nativa para anunciar vocalmente a chegada aos andares e alertas críticos, além de reproduzir sinais sonoros automáticos ("Ding-Dong" e Sirene).
-* **Telemetria Preditiva e Demanda:** Calcula o tempo exato de cada percurso em segundos para alertar sobre possível desgaste mecânico (excesso de atrito no fuso) e exibe gráficos de uso relativo de cada andar.
-* **Modo Admin e Override Manual:** Área restrita por senha que permite forçar comandos de motor, alterar configurações internas (como tempo de porta na EEPROM) e alternar entre os modos Automático e Manual.
-* **Modo Demonstração (Auto-Loop):** Rotina autônoma de apresentação que movimenta o elevador continuamente entre os andares em uma sequência programada.
-* **Exportação de Dados (Datalogger):** Geração e download de relatórios do sistema em formato `.CSV` e logs em `.TXT`, registrando histórico de eventos, horários, andares e métricas de viagem.
+- **Acesso Multi-dispositivo em Tempo Real:** Sincronização bidirecional instantânea via WebSockets entre todas as telas conectadas na rede local (PC, celulares e tablets).
+- **Monitoramento de Posição:** Exibe em tempo real o andar atual da cabine (com animação gráfica) e o sentido de deslocamento (subindo, descendo ou parado).
+- **Gestão de Chamadas e Botoeira Virtual:** Permite realizar chamadas diretamente pela tela, simulando a botoeira física do elevador, com suporte a atalhos de teclado para operação rápida.
+- **Diagnóstico e Segurança:** Apresenta indicadores visuais sobre o estado das portas, acionamento do sensor IR (antiesmagamento), leitura dos sensores de fim de curso e intertravamentos de emergência sincronizados entre clientes.
+- **Síntese de Voz e Alertas Sonoros:** Utiliza a *Web Speech API* nativa para anunciar vocalmente a chegada aos andares e alertas críticos, além de reproduzir sinais sonoros automáticos ("Ding-Dong" e Sirene).
+- **Telemetria Preditiva e Demanda:** Calcula o tempo exato de cada percurso em segundos para alertar sobre possível desgaste mecânico (excesso de atrito no fuso) e exibe gráficos de uso relativo de cada andar.
+- **Modo Admin e Override Manual:** Área restrita por senha que permite forçar comandos de motor, alterar configurações internas (como tempo de porta na EEPROM) e alternar entre os modos Automático e Manual.
+- **Modo Demonstração (Auto-Loop):** Rotina autônoma de apresentação que movimenta o elevador continuamente entre os andares em uma sequência programada.
+- **Exportação de Dados (Datalogger):** Geração e download de relatórios do sistema em formato `.CSV` e logs em `.TXT`, registrando histórico de eventos, horários, andares e métricas de viagem.
 ---
 
 ## 📁 Estrutura do Projeto
 
 ```text
 Elevador_Tcc/
-├── include/             # Arquivos de cabeçalho (.h)
-├── src/                 # Código-fonte principal (.cpp)
-│   ├── main.cpp         # Loop principal do firmware
-│   ├── Logica.cpp       # Lógica de controle dos andares
-│   ├── Motor.cpp        # Controle de tração e acionamento da Ponte H
-│   ├── Portas.cpp       # Controle de abertura e fechamento das portas (Servo)
-│   ├── Display.cpp      # Interface visual no LCD I2C
-│   ├── Bluetooth.cpp    # Recepção de comandos via Bluetooth
-│   ├── Emergencia.cpp   # Sistema de parada de emergência e interrupções
-│   └── DingDong.cpp     # Sinalização sonora de chegada ao andar
-├── Supervisorio_html/   # Interface do Supervisório SCADA
-│   ├── index.html       # Estrutura do painel web de monitoramento e controle
-│   ├── styles.css       # Estilização visual, animações da cabine e design
-│   └── script.js        # Comunicação serial, telemetria, síntese de voz e exportação
-└── platformio.ini       # Configurações de build e dependências
+├── include/               # Arquivos de cabeçalho (.h)
+├── src/                   # Código-fonte principal (.cpp)
+│   ├── main.cpp           # Loop principal do firmware
+│   ├── Logica.cpp         # Lógica de controle dos andares
+│   ├── Motor.cpp          # Controle de tração e acionamento da Ponte H
+│   ├── Portas.cpp         # Controle de abertura e fechamento das portas (Servo)
+│   ├── Display.cpp        # Interface visual no LCD I2C
+│   ├── Bluetooth.cpp      # Recepção de comandos via Bluetooth
+│   ├── Emergencia.cpp     # Sistema de parada de emergência e interrupções
+│   └── DingDong.cpp       # Sinalização sonora de chegada ao andar
+├── Supervisorio_html/     # Servidor Gateway e Interface Web SCADA
+│   ├── server.js          # Servidor Node.js (ponte Serial Bluetooth <-> WebSockets)
+│   ├── package.json       # Dependências do servidor (Express, Socket.io, SerialPort)
+│   ├── package-lock.json  # Controle de versões exatas das dependências Node.js
+│   ├── index.html         # Estrutura do painel web de monitoramento e controle
+│   ├── styles.css         # Estilização visual, animações da cabine e responsividade
+│   └── script.js          # Cliente WebSocket, telemetria, síntese de voz e exportação
+└── platformio.ini         # Configurações de build e dependências
 ```
 
 >📖 Guia de Instalação:
