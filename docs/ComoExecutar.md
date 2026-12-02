@@ -10,7 +10,7 @@ Antes de começar, certifique-se de ter os seguintes softwares instalados no seu
 
 1. **Visual Studio Code (VS Code):** [Download do VS Code](https://code.visualstudio.com/)
 2. **Node.js (versão LTS):** [Download do Node.js](https://nodejs.org/)
-   - *Nota: O Node.js é o motor necessário para rodar o servidor local do supervisório, permitindo conectar ao Bluetooth do Arduino e distribuir a tela para o PC e celular ao mesmo tempo.*
+>Nota: O Node.js é o motor necessário para rodar o servidor local do supervisório, permitindo conectar ao Bluetooth do Arduino e distribuir a tela para o PC e celular ao mesmo tempo.
 3. **Extensão PlatformIO IDE no VS Code:**
    - Abra o VS Code.
    - Pressione `Ctrl + Shift + X` (ou clique no ícone de quadrados na barra lateral esquerda).
@@ -70,12 +70,13 @@ Diferente de uma página comum, o supervisório funciona com um **pequeno servid
 4. Quando solicitado o PIN de emparelhamento, digite `1234` ou `0000` e confirme.
 5. Abra o **Gerenciador de Dispositivos** do Windows, expanda **Portas (COM e LPT)** e anote o número da porta de saída do Bluetooth (ex: `COM7`).
 6. No VS Code, abra o arquivo `Supervisorio_html/server.js` e verifique se o número da porta está igual ao do seu Windows:
-   ```javascript
+
+    ```javascript
    const PORTA_BLUETOOTH = 'COM7'; // Altere se o seu Windows atribuiu outra porta COM
 
 
 ### Passo 2: Instalar as bibliotecas do Servidor (apenas na primeira vez)
-No VS Code, abra o terminal integrado pressionando Ctrl + ' (ou menu Terminal > New Terminal).
+No VS Code, abra o terminal integrado pressionando **`Ctrl + '`** (ou menu Terminal > New Terminal).
 
 Digite o comando abaixo para entrar na pasta do supervisório e aperte Enter:
 
@@ -103,7 +104,7 @@ Importante: Mantenha essa janela do terminal aberta enquanto estiver usando o el
 ### Passo 4: Acessar o Painel no Computador e no Celular
 Com o servidor rodando, você pode abrir o supervisório em quantos aparelhos quiser ao mesmo tempo:
 
-No mesmo Computador: Abra qualquer navegador (Chrome, Edge, etc.) e digite na barra de endereços:http://localhost:3000
+No mesmo Computador: Abra qualquer navegador (Chrome, Edge, etc.) e digite na barra de endereços: http://localhost:3000
 
 No Celular ou Tablet (pela rede Wi-Fi local):
 
@@ -111,7 +112,7 @@ Conecte o computador e o celular na mesma rede Wi-Fi (pode ser um roteador sem i
 
 Abra um novo terminal no Windows e digite ipconfig para descobrir o Endereço IPv4 do computador (ex: 192.168.1.15).
 
-No navegador do celular, digite http://IP_DO_COMPUTADOR:3000 (ex: http://192.168.1.15:3000).
+No navegador do celular, digite **http://IP_DO_COMPUTADOR:3000** (ex: http://192.168.1.15:3000).
 
 Tudo o que você apertar no celular aparecerá instantaneamente na tela do computador e vice-versa.
 
@@ -129,4 +130,4 @@ Tem alguma dúvida, problema na compilação ou ideia de melhoria? Participe na 
 
 ### Navegação do Repositório:
 
-[⬅️ Voltar ao README Principal](../../README.md) | [📄 Ver Datasheets e Circuito Elétrico](./docs/datasheets/Documentação.md).
+[⬅️ Voltar ao README Principal](../README.md) | [📄 Ver Datasheets e Circuito Elétrico](./datasheets/Documentação.md)
